@@ -1,0 +1,16 @@
+-- Seed opcional: crear una organización y un perfil de prueba.
+-- 1) Crea primero un usuario en Supabase Auth (Dashboard → Authentication → Users → Add user).
+-- 2) Copia el UUID del usuario creado y reemplaza <USER_UUID> abajo.
+-- 3) Ejecuta este script en SQL Editor.
+
+-- INSERT INTO public.organizations (id, name) VALUES
+--   ('<ORG_UUID>'::uuid, 'Mi Purificadora');
+--
+-- INSERT INTO public.profiles (id, email, role, organization_id, full_name) VALUES
+--   ('<USER_UUID>'::uuid, 'admin@ejemplo.com', 'admin', '<ORG_UUID>'::uuid, 'Admin');
+--
+-- Ejemplo con UUIDs generados (reemplaza <USER_UUID> por el id real de auth.users):
+-- INSERT INTO public.organizations (id, name) VALUES
+--   ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Mi Purificadora');
+-- INSERT INTO public.profiles (id, email, role, organization_id, full_name) VALUES
+--   ('<USER_UUID>'::uuid, 'admin@ejemplo.com', 'admin', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Admin');

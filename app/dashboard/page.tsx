@@ -13,7 +13,7 @@ export default async function DashboardPage() {
 
 
   const supabase = await createClient();
-  const orgId = profile.organization_id;
+  const orgId = profile && profile.organization_id;
   const today = new Date().toISOString().split('T')[0];
 
   const [
@@ -28,7 +28,7 @@ export default async function DashboardPage() {
       .eq('organization_id', orgId)
       .gte('created_at', `${today}T00:00:00`)
       .lt('created_at', `${today}T23:59:59.999`),
-    canAccessExpenses(profile.role)
+    canAccessExpenses(profile?.role ?? 'employee')
       ? supabase
           .from('expenses')
           .select('id, amount')
@@ -49,7 +49,7 @@ export default async function DashboardPage() {
   ]);
 
   const kpiVentas = (salesToday ?? []).reduce((sum, s) => sum + Number(s.total), 0);
-  const kpiGastos = canAccessExpenses(profile.role)
+  const kpiGastos = canAccessExpenses(profile?.role ?? 'employee')
     ? (expensesToday ?? []).reduce((sum, e) => sum + Number(e.amount), 0)
     : null;
   const kpiStockCritico = (criticalStock ?? []).length;

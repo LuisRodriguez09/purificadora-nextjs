@@ -9,11 +9,9 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const profile = await getProfile();
-
-
-  const showExpenses = canAccessExpenses(profile.role);
-  const showReports = canAccessReports(profile.role);
+	const profile = await getProfile();
+	const showExpenses = profile ? canAccessExpenses(profile.role) : false;
+	const showReports = profile ? canAccessReports(profile.role) : false;
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">

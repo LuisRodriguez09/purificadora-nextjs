@@ -45,11 +45,11 @@ export default async function VentasPage() {
             <p className="text-zinc-500 py-4">No hay ventas registradas.</p>
           ) : (
             <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {(sales as { id: string; total: number; status: string; created_at: string; customers: { name: string } | null }[]).map((s) => (
+              {(sales as { id: string; total: number; status: string; created_at: string; customers: { name: string }[] }[]).map((s) => (
                 <li key={s.id} className="py-3 flex justify-between items-center">
                   <div>
                     <p className="font-medium">
-                      {s.customers?.name ?? 'Cliente general'}
+                      {s.customers[0]?.name ?? 'Cliente general'}
                     </p>
                     <p className="text-sm text-zinc-500">
                       {new Date(s.created_at).toLocaleString('es-MX')}

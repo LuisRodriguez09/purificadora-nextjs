@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Purificadora — SaaS Multi-tenant
 
-## Getting Started
+SaaS para purificadoras de agua: ventas, clientes, productos, gastos y reportes. Next.js (App Router), Tailwind, Supabase y PWA.
 
-First, run the development server:
+## Requisitos
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js 20+
+- Cuenta Supabase
+
+## Configuración
+
+1. **Clonar y dependencias**
+   ```bash
+   npm install
+   ```
+
+2. **Variables de entorno**
+   - Copia `.env.example` a `.env.local`
+   - En el dashboard de Supabase: Project Settings → API → `URL` y `anon public` key
+
+3. **Base de datos**
+   - En Supabase: SQL Editor → ejecutar en orden los archivos en `supabase/migrations/`
+   - El archivo `001_initial_schema.sql` crea: `organizations`, `profiles`, `products`, `customers`, `sales`, `sale_items`, `expenses` con RLS por `organization_id`
+
+4. **Primer uso**
+   - Crea una organización y un usuario en Supabase Auth.
+   - Inserta un registro en `profiles` con ese `id` (auth.users), `email`, `role` ('admin' o 'employee'), `organization_id`.
+   - Opcional: ejecutar `supabase/seed.sql` para datos de prueba (ajusta los UUIDs).
+
+## Roles
+
+- **employee**: solo ve Ventas y Clientes; puede registrar ventas y clientes.
+- **admin**: ve todo: Dashboard, Ventas, Clientes, Productos, Gastos, Reportes.
+
+## Scripts
+
+- `npm run dev` — desarrollo
+- `npm run build` — build (usa `--webpack` por next-pwa)
+- `npm run start` — producción
+
+## PWA
+
+- Manifest en `app/manifest.ts`.
+- Iconos: coloca `icon-192x192.png` e `icon-512x512.png` en `public/icons/` (ver `public/icons/README.md`).
+- Service worker generado por `@ducanh2912/next-pwa` en `public/sw.js` al hacer build.
+
+## Estructura relevante
+
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+app/
+  dashboard/          # Layout con nav según rol
+    page.tsx           # Dashboard + 4 KPIs
+    ventas/            # Listado + Nueva venta (form móvil-friendly)
+    clientes/          # Listado + Nuevo cliente
+    productos/         # Solo admin
+    gastos/            # Solo admin
+    reportes/          # Solo admin
+  login/
+  auth/callback/       # OAuth callback
+  auth/signout/       # Cerrar sesión
+lib/
+  supabase/           # client (browser) y server
+  auth.ts             # getProfile, canAccessExpenses/Reports
+  types/database.ts
+supabase/
+  migrations/
+    001_initial_schema.sql
+```
